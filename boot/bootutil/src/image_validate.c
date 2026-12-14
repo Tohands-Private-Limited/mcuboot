@@ -72,7 +72,8 @@ BOOT_LOG_MODULE_DECLARE(mcuboot);
 #if (defined(MCUBOOT_SIGN_RSA)      + \
      defined(MCUBOOT_SIGN_EC256)    + \
      defined(MCUBOOT_SIGN_EC384)    + \
-     defined(MCUBOOT_SIGN_ED25519)) > 1
+     defined(MCUBOOT_SIGN_ED25519)  + \
+     defined(MCUBOOT_SIGN_ESP_SBV2)) > 1
 #error "Only a single signature type is supported!"
 #endif
 
@@ -96,6 +97,15 @@ BOOT_LOG_MODULE_DECLARE(mcuboot);
 #    define EXPECTED_SIG_TLV IMAGE_TLV_ED25519
 #    define SIG_BUF_SIZE 64
 #    define EXPECTED_SIG_LEN(x) ((x) == SIG_BUF_SIZE)
+#elif defined(MCUBOOT_SIGN_ESP_SBV2)
+#    if !defined(MCUBOOT_BUILTIN_KEY)
+#        error "MCUBOOT_SIGN_ESP_SBV2 takes its keys from the platform (MCUBOOT_BUILTIN_KEY)"
+#    endif
+#    define EXPECTED_SIG_TLV IMAGE_TLV_ESP_SBV2
+#    define ESP_SBV2_BLOCK_SIZE 1216
+#    define SIG_BUF_SIZE (3 * ESP_SBV2_BLOCK_SIZE)
+#    define EXPECTED_SIG_LEN(x) ((x) != 0 && (x) % ESP_SBV2_BLOCK_SIZE == 0)
+#    define SIG_BUF_STATIC /* 3,648 B: keep it off the stack */
 #endif
 
 #if (defined(MCUBOOT_HW_KEY)       + \
@@ -183,6 +193,9 @@ static const uint16_t allowed_unprot_tlvs[] = {
      IMAGE_TLV_ECDSA_SIG,
      IMAGE_TLV_RSA3072_PSS,
      IMAGE_TLV_ED25519,
+#if defined(MCUBOOT_SIGN_ESP_SBV2)
+     IMAGE_TLV_ESP_SBV2,
+#endif
 #if defined(MCUBOOT_SIGN_PURE)
      IMAGE_TLV_SIG_PURE,
 #endif
@@ -236,7 +249,11 @@ bootutil_img_validate(struct boot_loader_state *state,
 #endif /* EXPECTED_SIG_TLV */
     struct image_tlv_iter it;
 #if defined(SIG_BUF_SIZE)
+#if defined(SIG_BUF_STATIC)
+    static uint8_t sig_buf[SIG_BUF_SIZE];
+#else
     uint8_t sig_buf[SIG_BUF_SIZE];
+#endif
 #endif
     uint8_t hash_buf[IMAGE_HASH_SIZE];
 #if defined(EXPECTED_HASH_TLV) && !defined(MCUBOOT_SIGN_PURE)

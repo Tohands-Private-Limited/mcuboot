@@ -454,6 +454,18 @@ config BOOT_KEY_IMPORT_BYPASS_ASN
 	  the ASN.1 processing.
 endif
 
+config BOOT_SIGNATURE_TYPE_ESP_SBV2
+	bool "Espressif Secure Boot V2 signature blocks"
+	depends on SOC_SERIES_ESP32S3
+	select BOOT_USE_TINYCRYPT
+	select BOOT_IMG_HASH_ALG_SHA256_ALLOW
+	select BOOT_BUILTIN_KEY
+	help
+	  The image carries 1 to 3 Secure Boot V2 signature blocks in one
+	  unprotected TLV. Each block signs the image hash. MCUboot holds no key:
+	  the platform gives bootutil_verify_sig(), which checks the blocks
+	  against the Secure Boot key digests in eFuse.
+
 endchoice
 
 if BOOT_USE_PSA_CRYPTO

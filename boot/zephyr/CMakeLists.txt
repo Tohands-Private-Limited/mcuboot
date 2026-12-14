@@ -220,7 +220,7 @@ if(CONFIG_BOOT_SIGNATURE_TYPE_ECDSA_P256 OR CONFIG_BOOT_ENCRYPT_EC256)
     # variable is set by its Kconfig in the Zephyr codebase.
     zephyr_compile_definitions(MBEDTLS_CONFIG_FILE="${CONFIG_MBEDTLS_CONFIG_FILE}")
   endif()
-elseif(CONFIG_BOOT_SIGNATURE_TYPE_NONE)
+elseif(CONFIG_BOOT_SIGNATURE_TYPE_NONE OR CONFIG_BOOT_SIGNATURE_TYPE_ESP_SBV2)
   zephyr_include_directories(
     ${BOOT_DIR}/zephyr/include
     ${TINYCRYPT_DIR}/include

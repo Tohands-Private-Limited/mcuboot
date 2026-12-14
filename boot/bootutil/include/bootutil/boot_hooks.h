@@ -118,6 +118,55 @@
 
 #endif /* MCUBOOT_FLASH_AREA_ID_HOOKS */
 
+#ifdef MCUBOOT_PROGRESS_HOOKS
+
+#define BOOT_HOOK_PROGRESS_CALL(f, ...) \
+    f(__VA_ARGS__)
+
+#else
+
+#define BOOT_HOOK_PROGRESS_CALL(f, ...) \
+    do { \
+    } while (0)
+
+#endif /* MCUBOOT_PROGRESS_HOOKS */
+
+struct flash_area;
+
+/**
+ * Hook called when the image needs a swap (an upgrade or a revert), before
+ * the image in the secondary slot is validated.
+ *
+ * @param img_index the index of the image.
+ * @param swap_type BOOT_SWAP_TYPE_TEST, BOOT_SWAP_TYPE_PERM or
+ *                  BOOT_SWAP_TYPE_REVERT.
+ */
+void boot_swap_pending_hook(int img_index, int swap_type);
+
+/**
+ * Hook called while the images are swapped: once before the first step
+ * (done is more than 0 when a swap resumes after a reset), after each step,
+ * and at the end (done == total).
+ *
+ * @param img_index the index of the image.
+ * @param swap_type the swap type of the swap in progress.
+ * @param done      the steps done.
+ * @param total     the steps of the whole swap.
+ */
+void boot_swap_progress_hook(int img_index, int swap_type, uint32_t done,
+                             uint32_t total);
+
+/**
+ * Hook called before (done == 0) and after (done == total) MCUboot scrambles
+ * a slot, for example to remove an image that is not valid.
+ *
+ * @param fa    the flash area of the slot.
+ * @param done  the bytes done.
+ * @param total the bytes to scramble.
+ */
+void boot_scramble_progress_hook(const struct flash_area *fa, uint32_t done,
+                                 uint32_t total);
+
 /** Hook for provide image header data.
  *
  * This Hook may be used to overide image header read implementation or doing

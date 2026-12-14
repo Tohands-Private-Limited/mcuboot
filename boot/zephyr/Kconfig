@@ -1294,6 +1294,18 @@ config MCUBOOT_ACTION_HOOKS
 	  'mcuboot_status_type_t' is listed in
 	  boot/bootutil/include/bootutil/mcuboot_status.h
 
+config BOOT_PROGRESS_HOOKS
+	bool "Hooks for reporting swap and scramble progress"
+	help
+	  Calls hooks that report what MCUboot does while it is busy, for
+	  example to show it on a display: boot_swap_pending_hook() when an
+	  image needs a swap, before it is validated,
+	  boot_swap_progress_hook() before, during and after a swap (swap
+	  using move only), and boot_scramble_progress_hook() before and after
+	  a slot is scrambled. The prototypes are in
+	  boot/bootutil/include/bootutil/boot_hooks.h. It is up to the project
+	  to add the source files that implement them.
+
 config FIND_NEXT_SLOT_HOOKS
 	bool "Hooks for finding the next active slot"
 	help

@@ -34,6 +34,7 @@
 #include "bootutil/enc_key.h"
 #endif
 #include "bootutil/bootutil_log.h"
+#include "bootutil/boot_hooks.h"
 
 BOOT_LOG_MODULE_DECLARE(mcuboot);
 
@@ -395,6 +396,8 @@ boot_scramble_slot(const struct flash_area *fa, int slot)
 
     (void)slot;
 
+    BOOT_HOOK_PROGRESS_CALL(boot_scramble_progress_hook, fa, 0, flash_area_get_size(fa));
+
     /* Without minimal entire area needs to be scrambled */
 #if !defined(MCUBOOT_MINIMAL_SCRAMBLE)
     size = flash_area_get_size(fa);
@@ -419,5 +422,10 @@ boot_scramble_slot(const struct flash_area *fa, int slot)
 
     ret = boot_scramble_region(fa, off, (flash_area_get_size(fa) - off), true);
 #endif
+
+    if (ret == 0) {
+        BOOT_HOOK_PROGRESS_CALL(boot_scramble_progress_hook, fa, flash_area_get_size(fa),
+                                flash_area_get_size(fa));
+    }
     return ret;
 }

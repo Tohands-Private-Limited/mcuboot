@@ -767,6 +767,8 @@ boot_validated_swap_type(struct boot_loader_state *state,
 
     swap_type = boot_swap_type_multi(BOOT_CURR_IMG(state));
     if (BOOT_IS_UPGRADE(swap_type)) {
+        BOOT_HOOK_PROGRESS_CALL(boot_swap_pending_hook, BOOT_CURR_IMG(state), swap_type);
+
         /* Boot loader wants to switch to the secondary slot.
          * Ensure image is valid.
          */

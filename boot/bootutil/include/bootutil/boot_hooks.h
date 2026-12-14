@@ -167,6 +167,27 @@ void boot_swap_progress_hook(int img_index, int swap_type, uint32_t done,
 void boot_scramble_progress_hook(const struct flash_area *fa, uint32_t done,
                                  uint32_t total);
 
+/**
+ * Hook called before MCUboot hashes an image (MCUBOOT_IMG_HASH_MAP_HOOK).
+ * It maps size bytes of the flash area from offset off into the address
+ * space, read only.
+ *
+ * @param fa   the flash area of the slot.
+ * @param off  the offset of the image in the flash area.
+ * @param size the bytes to hash.
+ *
+ * @return a pointer to the mapped bytes, or NULL to hash with
+ *         flash_area_read().
+ */
+const void *boot_img_hash_map_hook(const struct flash_area *fa, uint32_t off,
+                                   uint32_t size);
+
+/**
+ * Hook called after the hash of a mapped image, with the pointer that
+ * boot_img_hash_map_hook() returned.
+ */
+void boot_img_hash_unmap_hook(const void *map);
+
 /** Hook for provide image header data.
  *
  * This Hook may be used to overide image header read implementation or doing

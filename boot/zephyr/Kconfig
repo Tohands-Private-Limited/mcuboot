@@ -1351,6 +1351,19 @@ config BOOT_PROGRESS_HOOKS
 	  boot/bootutil/include/bootutil/boot_hooks.h. It is up to the project
 	  to add the source files that implement them.
 
+config BOOT_IMG_HASH_MAP_HOOK
+	bool "Hook to hash an image from mapped flash"
+	depends on !BOOT_ENCRYPT_IMAGE
+	help
+	  Lets the project map a span of a flash area into the address space
+	  for the image hash, so that the hash reads the image through the
+	  cache in large chunks instead of through flash_area_read() in
+	  BOOT_TMPBUF_SZ chunks. MCUboot calls boot_img_hash_map_hook() before
+	  it hashes an image; a NULL return keeps the flash_area_read() path
+	  for that area. boot_img_hash_unmap_hook() ends the mapping. The
+	  prototypes are in boot/bootutil/include/bootutil/boot_hooks.h. It
+	  is up to the project to add the source files that implement them.
+
 config FIND_NEXT_SLOT_HOOKS
 	bool "Hooks for finding the next active slot"
 	help

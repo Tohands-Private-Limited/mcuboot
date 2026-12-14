@@ -31,12 +31,20 @@
 #include <flash_map_backend/flash_map_backend.h>
 
 #include "bootutil/crypto/sha.h"
+#include "bootutil/boot_hooks.h"
 #include "bootutil/image.h"
 #include "bootutil_priv.h"
 #include "mcuboot_config/mcuboot_config.h"
 #include "bootutil/bootutil_log.h"
 
 BOOT_LOG_MODULE_DECLARE(mcuboot);
+
+#if defined(MCUBOOT_IMG_HASH_MAP_HOOK) && defined(MCUBOOT_ENC_IMAGES)
+#error "MCUBOOT_IMG_HASH_MAP_HOOK does not decrypt; it cannot hash encrypted images"
+#endif
+
+/* Bytes per SHA call and watchdog feed when the image is hashed from mapped flash. */
+#define BOOT_IMG_HASH_MAP_CHUNK 0x10000
 
 #ifndef MCUBOOT_SIGN_PURE
 /*
@@ -169,6 +177,21 @@ bootutil_img_hash(struct boot_loader_state *state,
 #endif
 #endif
 #if !defined(MCUBOOT_RAM_LOAD) || defined(MCUBOOT_SERIAL)
+#ifdef MCUBOOT_IMG_HASH_MAP_HOOK
+        const uint8_t *map = boot_img_hash_map_hook(fap, sector_off, size);
+
+        if (map != NULL) {
+            for (off = 0; off < size; off += blk_sz) {
+                blk_sz = size - off;
+                if (blk_sz > BOOT_IMG_HASH_MAP_CHUNK) {
+                    blk_sz = BOOT_IMG_HASH_MAP_CHUNK;
+                }
+                bootutil_sha_update(&sha_ctx, map + off, blk_sz);
+                MCUBOOT_WATCHDOG_FEED();
+            }
+            boot_img_hash_unmap_hook(map);
+        } else
+#endif /* MCUBOOT_IMG_HASH_MAP_HOOK */
         for (off = 0; off < size; off += blk_sz) {
             blk_sz = size - off;
             if (blk_sz > tmp_buf_sz) {

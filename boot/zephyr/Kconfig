@@ -40,6 +40,19 @@ config BOOT_USE_TINYCRYPT
 	help
 	  Use TinyCrypt for crypto primitives.
 
+config BOOT_CUSTOM_CRYPTO
+	bool "Project crypto backend (MCUBOOT_USE_CUSTOM_CRYPTO)"
+	depends on BOOT_USE_TINYCRYPT
+	help
+	  MCUboot takes its crypto functions from the header that
+	  BOOT_CUSTOM_CRYPTO_HEADER names (docs/custom_crypto.md), for example
+	  a hardware SHA. TinyCrypt stays built, so the header can use it.
+
+config BOOT_CUSTOM_CRYPTO_HEADER
+	string "Header of the project crypto backend"
+	depends on BOOT_CUSTOM_CRYPTO
+	default "mcuboot_custom_crypto.h"
+
 config BOOT_USE_CC310
 	bool
 	# Hidden option

@@ -41,6 +41,8 @@
 
 #ifdef CONFIG_BOOT_USE_MBEDTLS
 #define MCUBOOT_USE_MBED_TLS
+#elif defined(CONFIG_BOOT_CUSTOM_CRYPTO)
+#define MCUBOOT_USE_CUSTOM_CRYPTO
 #elif defined(CONFIG_BOOT_USE_TINYCRYPT)
 #define MCUBOOT_USE_TINYCRYPT
 #elif defined(CONFIG_BOOT_USE_CC310)
@@ -512,5 +514,10 @@
   if (!IS_ENABLED(CONFIG_MULTITHREADING)) { \
     k_cpu_idle(); \
   }
+
+/* The project backend defines the bootutil crypto types and functions. */
+#ifdef CONFIG_BOOT_CUSTOM_CRYPTO
+#include CONFIG_BOOT_CUSTOM_CRYPTO_HEADER
+#endif
 
 #endif /* __MCUBOOT_CONFIG_H__ */

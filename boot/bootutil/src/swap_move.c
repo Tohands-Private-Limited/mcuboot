@@ -25,6 +25,7 @@
 #include "bootutil_priv.h"
 #include "swap_priv.h"
 #include "bootutil/bootutil_log.h"
+#include "bootutil/boot_hooks.h"
 
 #include "mcuboot_config/mcuboot_config.h"
 
@@ -488,6 +489,30 @@ fixup_revert(const struct boot_loader_state *state, struct boot_status *bs,
     }
 }
 
+#ifdef MCUBOOT_PROGRESS_HOOKS
+/*
+ * Reports the steps done to the progress hook. A swap of last_idx sectors has
+ * last_idx move steps and 2 * last_idx swap steps (two states per sector);
+ * bs holds the next step to do.
+ */
+static void
+swap_progress(const struct boot_loader_state *state,
+              const struct boot_status *bs, uint32_t last_idx)
+{
+    uint32_t done;
+
+    if (bs->op == BOOT_STATUS_OP_MOVE) {
+        done = bs->idx - BOOT_STATUS_IDX_0;
+    } else {
+        done = last_idx + 2 * (bs->idx - BOOT_STATUS_IDX_0) +
+               (bs->state - BOOT_STATUS_STATE_0);
+    }
+
+    boot_swap_progress_hook(BOOT_CURR_IMG(state), bs->swap_type, done,
+                            3 * last_idx);
+}
+#endif
+
 void
 swap_run(struct boot_loader_state *state, struct boot_status *bs,
          uint32_t copy_size)
@@ -540,11 +565,14 @@ swap_run(struct boot_loader_state *state, struct boot_status *bs,
 
     fixup_revert(state, bs, fap_sec);
 
+    BOOT_HOOK_PROGRESS_CALL(swap_progress, state, bs, last_idx);
+
     if (bs->op == BOOT_STATUS_OP_MOVE) {
         idx = last_idx;
         while (idx > 0) {
             if (idx <= (last_idx - bs->idx + 1)) {
                 boot_move_sector_up(idx, sector_sz, state, bs, fap_pri, fap_sec);
+                BOOT_HOOK_PROGRESS_CALL(swap_progress, state, bs, last_idx);
             }
             idx--;
         }
@@ -557,6 +585,7 @@ swap_run(struct boot_loader_state *state, struct boot_status *bs,
     while (idx <= last_idx) {
         if (idx >= bs->idx) {
             boot_swap_sectors(idx, sector_sz, state, bs, fap_pri, fap_sec);
+            BOOT_HOOK_PROGRESS_CALL(swap_progress, state, bs, last_idx);
         }
         idx++;
     }

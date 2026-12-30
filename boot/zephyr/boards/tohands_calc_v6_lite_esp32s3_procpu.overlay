@@ -11,8 +11,8 @@
 #include "../app.overlay"
 
 /*
- * The display initializes only when MCUboot shows its install progress, not
- * at every boot.
+ * The display initializes only when MCUboot shows its install progress or
+ * plays the boot animation just before the jump, not at MCUboot's start.
  */
 &lcd {
 	zephyr,deferred-init;

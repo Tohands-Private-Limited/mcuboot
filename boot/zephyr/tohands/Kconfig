@@ -28,9 +28,9 @@ config TOHANDS_MCUBOOT_INSTALL_PROGRESS
 	  (BOOT_PROGRESS_HOOKS). The display must be monochrome
 	  (PIXEL_FORMAT_MONO10 or MONO01, rows of pixels), and its
 	  devicetree node must have zephyr,deferred-init in MCUboot's
-	  devicetree, so that the display initializes only for this work. An
-	  optional backlight-gpios property on /zephyr,user turns the
-	  backlight on.
+	  devicetree, so that the display initializes only for this work (or
+	  for TOHANDS_MCUBOOT_BOOT_SPLASH, just before the jump). An optional
+	  backlight-gpios property on /zephyr,user turns the backlight on.
 
 config TOHANDS_MCUBOOT_INSTALL_PROGRESS_BACKLIGHT
 	bool "Turn the backlight on while MCUboot shows its install progress"
@@ -40,6 +40,97 @@ config TOHANDS_MCUBOOT_INSTALL_PROGRESS_BACKLIGHT
 	  MCUboot sets the backlight-gpios of /zephyr,user active (full
 	  brightness) with the first frame. Turn it off to keep the
 	  backlight as it is, for example on a development bench.
+
+config TOHANDS_MCUBOOT_BOOT_SPLASH
+	bool "Play the boot animation and turn the backlight on at every boot"
+	depends on $(dt_chosen_enabled,$(DT_CHOSEN_TOHANDS_DISPLAY))
+	select DISPLAY
+	select MCUBOOT_ACTION_HOOKS
+	help
+	  MCUboot plays the boot animation ("icon unfold", 53 frames, drawn
+	  by rule from the icon, the wordmark and the tagline) on the
+	  zephyr,display, ends on the finished logo, and starts the
+	  application with the logo shown (boot_splash.c and
+	  boot_splash_anim.c). The backlight (backlight-gpios of
+	  /zephyr,user) turns on at PRE_KERNEL_2; the panel's init and the
+	  frames run from MCUboot's status hook just before the jump
+	  (MCUBOOT_ACTION_HOOKS), so the jump waits for the animation. The
+	  display must be 384 x 128 and monochrome (PIXEL_FORMAT_MONO10 or
+	  MONO01, rows of pixels), with zephyr,deferred-init in MCUboot's
+	  devicetree. When MCUboot showed its install progress in the same
+	  boot, the progress screen stays and nothing is played. The bus is
+	  write only: a panel that does not answer costs the same time and
+	  never stops the boot.
+
+if TOHANDS_MCUBOOT_BOOT_SPLASH
+
+config TOHANDS_MCUBOOT_BOOT_SPLASH_FRAME_MS
+	int "Boot animation: milliseconds a frame"
+	default 40
+	range 10 1000
+	help
+	  The time from one frame of the boot animation to the next. 40 ms
+	  is 25 frames a second: the 53 frames take 2.12 s. A frame sends at
+	  most about 4 KB to the panel (about 5 ms on an 8 MHz bus).
+
+choice TOHANDS_MCUBOOT_BOOT_SPLASH_PLAY
+	prompt "Boot animation: how much plays"
+	default TOHANDS_MCUBOOT_BOOT_SPLASH_PLAY_FULL
+	help
+	  Every choice ends on the finished logo, so the application takes
+	  over from the same picture.
+
+config TOHANDS_MCUBOOT_BOOT_SPLASH_PLAY_FULL
+	bool "The whole animation (frames 0 to 52)"
+
+config TOHANDS_MCUBOOT_BOOT_SPLASH_PLAY_ICON
+	bool "The icon only (frames 0 to 15), then the finished logo"
+
+config TOHANDS_MCUBOOT_BOOT_SPLASH_PLAY_STATIC
+	bool "The finished logo at once, no animation"
+
+endchoice
+
+config TOHANDS_MCUBOOT_BOOT_SPLASH_MONO01
+	bool "Draw the boot picture in the panel's inverse mode (MONO01)"
+	default y
+	help
+	  The frames are drawn in PIXEL_FORMAT_MONO01, the pixel format the
+	  application's display uses, so an application that keeps the
+	  bootloader's frame shows it without a change. The boot frame
+	  marker says the format either way.
+
+config TOHANDS_MCUBOOT_BOOT_SPLASH_MARKER
+	bool "Leave the boot frame marker for the application"
+	depends on SOC_SERIES_ESP32S3
+	help
+	  After the last frame MCUboot leaves the boot frame marker
+	  (boot_frame_marker.h) in RTC_CNTL_STORE0_REG: the panel is
+	  initialized and shows the finished logo, drawn in the format the
+	  marker gives. An application display driver that takes the marker
+	  keeps the panel as it is (no reset, no clear). MCUboot clears the
+	  marker at PRE_KERNEL_2, and leaves none when a frame failed to
+	  draw or the install progress had the display.
+
+config TOHANDS_MCUBOOT_BOOT_SPLASH_LOG
+	bool "Print the boot animation's times"
+	depends on SOC_FAMILY_ESPRESSIF_ESP32
+	help
+	  Before the jump, one line on the ROM console (esp_rom_printf, as
+	  the HAL's boot lines): the times from frame 0 (PRE_KERNEL_2) of
+	  MCUboot's status hook, the panel up, the first and the last frame
+	  drawn and the jump, the frames drawn, the pixel format and the
+	  marker. For the bench; off by default.
+
+config TOHANDS_MCUBOOT_BOOT_SPLASH_BACKLIGHT
+	bool "Turn the backlight on with the boot picture"
+	default y
+	help
+	  MCUboot sets the backlight-gpios of /zephyr,user active (full
+	  brightness) at PRE_KERNEL_2. Turn it off to keep the backlight as
+	  it is, for example on a development bench.
+
+endif # TOHANDS_MCUBOOT_BOOT_SPLASH
 
 config TOHANDS_MCUBOOT_BOOT_LED
 	bool "Light the status LED at the start of MCUboot"

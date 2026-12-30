@@ -1,8 +1,9 @@
 /*
- * The install progress (install_progress.c) owns the display once it starts
- * to draw. Another user of the display in MCUboot asks it first and then
- * draws nothing, so the progress screen's last text stays until the
- * application draws.
+ * MCUboot's two users of the display: the install progress
+ * (install_progress.c) and the boot picture (boot_splash.c). The install
+ * progress owns the display once it starts; the boot picture then draws
+ * nothing, so the progress screen's last text stays until the application
+ * draws.
  *
  * SPDX-License-Identifier: Apache-2.0
  */

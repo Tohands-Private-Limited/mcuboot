@@ -23,6 +23,16 @@ if(CONFIG_TOHANDS_MCUBOOT_INSTALL_PROGRESS)
   zephyr_library_link_libraries(MCUBOOT_BOOTUTIL)
 endif()
 
+# MCUboot's boot animation, from MCUboot's status hook just before the jump.
+# boot_splash_anim.c has no Zephyr header; tests/boot_splash runs it on the host.
+if(CONFIG_TOHANDS_MCUBOOT_BOOT_SPLASH)
+  zephyr_library_named(tohands_mcuboot_boot_splash)
+  zephyr_library_sources(boot_splash.c boot_splash_anim.c)
+  zephyr_library_sources_ifdef(CONFIG_TOHANDS_MCUBOOT_BOOT_SPLASH_MARKER
+                               boot_frame_marker_esp32s3.c)
+  zephyr_library_link_libraries(MCUBOOT_BOOTUTIL)
+endif()
+
 # The size check (check_size.cmake). Runs after the SoC's elf2image step:
 # the SoC's CMake adds its post-build command before the modules add theirs.
 if(CONFIG_TOHANDS_MCUBOOT_SIZE_CHECK)

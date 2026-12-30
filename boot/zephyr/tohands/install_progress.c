@@ -18,9 +18,11 @@
  * progress hooks (CONFIG_BOOT_PROGRESS_HOOKS; prototypes in
  * bootutil/boot_hooks.h).
  *
- * The display initializes only when one of these starts: its devicetree
- * node must have zephyr,deferred-init (MCUboot's overlay for the board), so
- * a normal boot neither resets nor clears the panel. The backlight turns on
+ * The display initializes when one of these starts, or for the boot picture
+ * (boot_splash.c, TOHANDS_MCUBOOT_BOOT_SPLASH) just before the jump: its
+ * devicetree node must have zephyr,deferred-init (MCUboot's overlay for the
+ * board). Without the boot picture a normal boot neither resets nor clears
+ * the panel. Once this starts, the boot picture draws nothing. The backlight turns on
  * with the first frame when the /zephyr,user node has backlight-gpios and
  * TOHANDS_MCUBOOT_INSTALL_PROGRESS_BACKLIGHT is set (the default). A
  * display error stops the drawing and never changes what MCUboot does.

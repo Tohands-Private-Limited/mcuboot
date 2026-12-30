@@ -1562,6 +1562,8 @@ config MCUBOOT_DEVICE_CPU_CORTEX_M0
 	bool
 	select SW_VECTOR_RELAY if !CPU_CORTEX_M0_HAS_VECTOR_TABLE_REMAP
 
+rsource "tohands/Kconfig"
+
 endmenu
 
 comment "Zephyr configuration options"

@@ -16,6 +16,13 @@ if(CONFIG_TOHANDS_MCUBOOT_BOOT_LED)
   zephyr_library_sources(boot_led.c boot_led_i2c.c)
 endif()
 
+# MCUboot's install progress on the display, from MCUboot's progress hooks.
+if(CONFIG_TOHANDS_MCUBOOT_INSTALL_PROGRESS)
+  zephyr_library_named(tohands_mcuboot_install_progress)
+  zephyr_library_sources(install_progress.c)
+  zephyr_library_link_libraries(MCUBOOT_BOOTUTIL)
+endif()
+
 # The size check (check_size.cmake). Runs after the SoC's elf2image step:
 # the SoC's CMake adds its post-build command before the modules add theirs.
 if(CONFIG_TOHANDS_MCUBOOT_SIZE_CHECK)

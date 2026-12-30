@@ -10,6 +10,37 @@
 menu "Tohands board support"
 	depends on MCUBOOT
 
+DT_CHOSEN_TOHANDS_DISPLAY := zephyr,display
+
+config TOHANDS_MCUBOOT_INSTALL_PROGRESS
+	bool "Show MCUboot's install progress on the display"
+	depends on BOOT_SWAP_USING_MOVE
+	depends on BOOT_PROGRESS_HOOKS
+	depends on $(dt_chosen_enabled,$(DT_CHOSEN_TOHANDS_DISPLAY))
+	select DISPLAY
+	help
+	  MCUboot draws its work on the zephyr,display (install_progress.c):
+	  "Checking update" while it validates an image that needs a swap, a
+	  progress bar with the percent done while it swaps the images (an
+	  update, a revert, or a swap that resumes after a reset), an end
+	  text until the application draws, and the removal of an invalid
+	  image. It implements MCUboot's progress hooks
+	  (BOOT_PROGRESS_HOOKS). The display must be monochrome
+	  (PIXEL_FORMAT_MONO10 or MONO01, rows of pixels), and its
+	  devicetree node must have zephyr,deferred-init in MCUboot's
+	  devicetree, so that the display initializes only for this work. An
+	  optional backlight-gpios property on /zephyr,user turns the
+	  backlight on.
+
+config TOHANDS_MCUBOOT_INSTALL_PROGRESS_BACKLIGHT
+	bool "Turn the backlight on while MCUboot shows its install progress"
+	default y
+	depends on TOHANDS_MCUBOOT_INSTALL_PROGRESS
+	help
+	  MCUboot sets the backlight-gpios of /zephyr,user active (full
+	  brightness) with the first frame. Turn it off to keep the
+	  backlight as it is, for example on a development bench.
+
 config TOHANDS_MCUBOOT_BOOT_LED
 	bool "Light the status LED at the start of MCUboot"
 	depends on GPIO

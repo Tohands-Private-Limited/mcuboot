@@ -1,0 +1,19 @@
+/*
+ * Copyright (c) 2026 Tohands Private Limited
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Tohands Calci V6 Lite: MCUboot's devicetree for the board, every board
+ * revision. A board overlay here takes the place of app.overlay, so it
+ * includes it.
+ */
+
+#include "../app.overlay"
+
+/*
+ * The display initializes only when MCUboot shows its install progress, not
+ * at every boot.
+ */
+&lcd {
+	zephyr,deferred-init;
+};

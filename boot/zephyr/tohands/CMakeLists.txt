@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Tohands Private Limited
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Board support for the Tohands calculators (Kconfig in this directory), added
+# to the MCUboot image by MCUboot's Zephyr module (boot/bootutil/zephyr). It is
+# built there, among the modules' libraries, and not from the application's
+# CMakeLists.txt: Zephyr collects the libraries it links, and the post-build
+# commands, before the application's CMakeLists.txt goes on after
+# find_package(Zephyr).
+
+# The status LED at the start of MCUboot. boot_led_i2c.c has no Zephyr
+# header; tests/boot_led_i2c runs it on the host.
+if(CONFIG_TOHANDS_MCUBOOT_BOOT_LED)
+  zephyr_library_named(tohands_mcuboot_boot_led)
+  zephyr_library_sources(boot_led.c boot_led_i2c.c)
+endif()

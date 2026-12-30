@@ -41,3 +41,12 @@ if(CONFIG_MCUBOOT_BOOTUTIL_LIB)
     zephyr_link_libraries_ifdef(CONFIG_MBEDTLS_BUILTIN mbedTLS)
   endif()
 endif()
+
+# Board support for the Tohands calculators (boot/zephyr/tohands), in the
+# MCUboot image only. Built here so that its libraries are linked and its
+# post-build commands run: the MCUboot application's CMakeLists.txt comes too
+# late for both.
+if(CONFIG_MCUBOOT)
+  add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../../zephyr/tohands
+                   ${CMAKE_CURRENT_BINARY_DIR}/tohands)
+endif()

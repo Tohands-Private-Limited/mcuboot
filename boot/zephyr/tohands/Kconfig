@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Tohands Private Limited
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Board support for the Tohands calculators: what MCUboot does on their
+# hardware besides booting (a status LED, and so on). Every option is off by
+# default; a board turns on what it has in boot/zephyr/boards/<board>.conf,
+# and takes every pin, address and size from its devicetree.
+
+menu "Tohands board support"
+	depends on MCUBOOT
+
+config TOHANDS_MCUBOOT_BOOT_LED
+	bool "Light the status LED at the start of MCUboot"
+	depends on GPIO
+	depends on SOC_SERIES_ESP32S3
+	depends on $(dt_alias_enabled,led-red) && $(dt_alias_enabled,led-green)
+	help
+	  MCUboot sets the status LED to TOHANDS_MCUBOOT_BOOT_LED_COLOUR as
+	  its first work after the GPIO driver starts (boot_led.c), and
+	  leaves it so for the application. The channels are the devicetree
+	  aliases led-red and led-green, pins of a ti,tca8418 on I2C, which
+	  MCUboot writes by bit-banged I2C on the bus's pins: three register
+	  writes, about 1 ms. A chip that does not answer costs about 0.1 ms
+	  (2 ms with SCL held low) and never stops the boot. The
+	  application's TCA8418 driver sets the pins again at its init.
+
+choice TOHANDS_MCUBOOT_BOOT_LED_COLOUR
+	prompt "Boot LED colour"
+	default TOHANDS_MCUBOOT_BOOT_LED_COLOUR_GREEN
+	depends on TOHANDS_MCUBOOT_BOOT_LED
+	help
+	  The steady colour from the start of MCUboot until the application
+	  sets the LED. Off drives both channels off, which also turns off a
+	  channel that the chip's reset pull-ups light on boards without a
+	  gate pull-down.
+
+config TOHANDS_MCUBOOT_BOOT_LED_COLOUR_OFF
+	bool "Off"
+
+config TOHANDS_MCUBOOT_BOOT_LED_COLOUR_RED
+	bool "Red"
+
+config TOHANDS_MCUBOOT_BOOT_LED_COLOUR_GREEN
+	bool "Green"
+
+config TOHANDS_MCUBOOT_BOOT_LED_COLOUR_AMBER
+	bool "Amber (red and green)"
+
+endchoice
+
+endmenu

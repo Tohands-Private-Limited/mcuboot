@@ -49,4 +49,18 @@ config TOHANDS_MCUBOOT_BOOT_LED_COLOUR_AMBER
 
 endchoice
 
+config TOHANDS_MCUBOOT_SIZE_CHECK
+	bool "Stop the build when MCUboot is over the ESP32-S3 ROM's limit"
+	depends on SOC_SERIES_ESP32S3
+	depends on BUILD_OUTPUT_BIN
+	help
+	  The build fails when the MCUboot image is larger than the smaller
+	  of 64 KiB and its partition (zephyr,code-partition). The ESP32-S3
+	  ROM loads and checks at most 64 KiB (0x10000) of bootloader under
+	  Secure Boot V2, the 4 KiB signature sector not counted (ESP-IDF
+	  docs/en/api-guides/bootloader.rst, "Bootloader Size"), and a larger
+	  image overwrites the partition after it. The ESP32 image tools check
+	  neither. Without Secure Boot a larger MCUboot boots; turn this on
+	  when one MCUboot must serve units with and without Secure Boot.
+
 endmenu

@@ -15,3 +15,20 @@ if(CONFIG_TOHANDS_MCUBOOT_BOOT_LED)
   zephyr_library_named(tohands_mcuboot_boot_led)
   zephyr_library_sources(boot_led.c boot_led_i2c.c)
 endif()
+
+# The size check (check_size.cmake). Runs after the SoC's elf2image step:
+# the SoC's CMake adds its post-build command before the modules add theirs.
+if(CONFIG_TOHANDS_MCUBOOT_SIZE_CHECK)
+  dt_chosen(mcuboot_code_partition PROPERTY "zephyr,code-partition")
+  dt_reg_size(mcuboot_partition_size PATH ${mcuboot_code_partition})
+  if(NOT DEFINED mcuboot_partition_size)
+    message(FATAL_ERROR "MCUboot size check: no zephyr,code-partition size in the devicetree")
+  endif()
+  set_property(GLOBAL APPEND PROPERTY extra_post_build_commands
+    COMMAND ${CMAKE_COMMAND}
+      -DIMAGE=${CMAKE_BINARY_DIR}/zephyr/${KERNEL_BIN_NAME}
+      -DPARTITION=${mcuboot_partition_size}
+      -DROM_LIMIT=0x10000
+      -P ${CMAKE_CURRENT_LIST_DIR}/check_size.cmake
+  )
+endif()
